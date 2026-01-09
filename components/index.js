@@ -4,6 +4,7 @@ import CategoryCard from "./CategoryCard";
 import SourceCard from "./SourceCard";
 import LoadingScreen from "./LoadingScreen";
 import EmptyState from "./EmptyState";
+import SplashScreen from "./SplashScreen";
 
 export { 
     Header, 
@@ -11,5 +12,6 @@ export {
     CategoryCard, 
     SourceCard, 
     LoadingScreen, 
-    EmptyState 
+    EmptyState,
+    SplashScreen
 };

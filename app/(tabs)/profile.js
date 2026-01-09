@@ -8,17 +8,22 @@ import {
     Text, 
     Pressable,
     Center,
+    Button,
+    ButtonText,
 } from "@gluestack-ui/themed";
 import { Alert } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Header } from "../../components";
+import { useAuth } from "../../context/AuthContext";
 
 const BOOKMARKS_KEY = '@berita_bookmarks';
 const READING_HISTORY_KEY = '@berita_reading_history';
 
 const Profile = () => {
+    const router = useRouter();
+    const { user, logout } = useAuth();
     const [stats, setStats] = useState({
         bookmarks: 0,
         readingHistory: 0,
@@ -59,6 +64,26 @@ const Profile = () => {
                             Alert.alert("Sukses", "Riwayat baca berhasil dihapus");
                         } catch (error) {
                             console.error('Error clearing history:', error);
+                        }
+                    },
+                },
+            ]
+        );
+    };
+
+    const handleLogout = () => {
+        Alert.alert(
+            "Logout",
+            "Apakah Anda yakin ingin keluar?",
+            [
+                { text: "Batal", style: "cancel" },
+                {
+                    text: "Logout",
+                    style: "destructive",
+                    onPress: async () => {
+                        const result = await logout();
+                        if (result.success) {
+                            router.replace("/login");
                         }
                     },
                 },
@@ -128,10 +153,10 @@ const Profile = () => {
                                 <Ionicons name="person" size={40} color="#2563eb" />
                             </Box>
                             <Heading size="lg" color="$white" mb="$1">
-                                Pengguna Berita
+                                {user?.displayName || user?.name || "Pengguna"}
                             </Heading>
                             <Text fontSize="$sm" color="$white" opacity={0.9}>
-                                Pembaca Setia
+                                {user?.email || "user@example.com"}
                             </Text>
                         </Center>
                     </Box>
@@ -210,6 +235,21 @@ const Profile = () => {
                             )}
                         />
                     </VStack>
+
+                    {/* Logout Button */}
+                    {user && (
+                        <Button
+                            size="lg"
+                            bg="$red600"
+                            mt="$4"
+                            onPress={handleLogout}
+                        >
+                            <HStack gap="$2" alignItems="center">
+                                <Ionicons name="log-out-outline" size={20} color="white" />
+                                <ButtonText>Logout</ButtonText>
+                            </HStack>
+                        </Button>
+                    )}
                 </VStack>
             </ScrollView>
         </Box>

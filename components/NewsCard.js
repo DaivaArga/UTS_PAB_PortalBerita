@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     Box,
     Heading,
@@ -14,6 +15,7 @@ import { id } from "date-fns/locale";
 
 const NewsCard = ({ item, source }) => {
     const router = useRouter();
+    const [imageError, setImageError] = useState(false);
 
     const handlePress = () => {
         router.push({
@@ -40,6 +42,14 @@ const NewsCard = ({ item, source }) => {
         }
     };
 
+    // Get image URL dengan fallback
+    const getImageUrl = () => {
+        return item.image || item.thumbnail || null;
+    };
+
+    const imageUrl = getImageUrl();
+    const showImage = imageUrl && !imageError;
+
     return (
         <Pressable onPress={handlePress}>
             <Box
@@ -54,13 +64,39 @@ const NewsCard = ({ item, source }) => {
                 shadowOpacity={0.1}
                 shadowRadius={4}
             >
-                {(item.image || item.thumbnail) && (
+                {showImage ? (
                     <Image
-                        source={{ uri: item.image || item.thumbnail }}
+                        source={{ uri: imageUrl }}
                         alt={item.title}
                         style={{ width: '100%', height: 200 }}
                         resizeMode="cover"
+                        onError={() => setImageError(true)}
                     />
+                ) : imageUrl ? (
+                    // Placeholder saat image error tapi URL ada
+                    <Box
+                        width="100%"
+                        height={200}
+                        bg="$gray200"
+                        alignItems="center"
+                        justifyContent="center"
+                    >
+                        <Ionicons name="image-outline" size={64} color="#999" />
+                        <Text fontSize="$xs" color="$gray500" mt="$2">
+                            Gambar tidak tersedia
+                        </Text>
+                    </Box>
+                ) : (
+                    // Placeholder saat tidak ada URL gambar sama sekali
+                    <Box
+                        width="100%"
+                        height={200}
+                        bg="$gray100"
+                        alignItems="center"
+                        justifyContent="center"
+                    >
+                        <Ionicons name="newspaper-outline" size={64} color="#ccc" />
+                    </Box>
                 )}
                 
                 <VStack p="$4" gap="$2">
